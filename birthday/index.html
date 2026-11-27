@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy 26th Birthday Sansonty ❤️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Caveat:wght@600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --turq-deep: #073b4c;
+      --turq-main: #0a5c6b;
+      --turq-stripe: #084d5a;
+      --turq-bright: #14b8a6;
+      --turq-soft: #99f6e4;
+      --cream: #fdfaf5;
+      --gold: #e9c46a;
+      --gold-light: #fef3c7;
+      --ink: #13313a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Playfair Display', 'Cairo', serif;
+      background-color: var(--turq-main);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(20, 184, 166, 0.25), transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(7, 59, 76, 0.6), transparent 60%),
+        repeating-linear-gradient(
+          90deg,
+          var(--turq-main) 0px,
+          var(--turq-main) 16px,
+          var(--turq-stripe) 16px,
+          var(--turq-stripe) 32px
+        );
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* قلوب ذهبية في الخلفية */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-heart {
+      position: absolute;
+      color: var(--gold-light);
+      opacity: 0.4;
+      animation: twinkleHeart 3.2s infinite ease-in-out;
+    }
+
+    @keyframes twinkleHeart {
+      0%, 100% { opacity: 0.18; transform: scale(0.85); }
+      50% { opacity: 0.75; transform: scale(1.18); }
+    }
+
+    /* ================= 1. شاشة الظرف ================= */
+    #envelope-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0e7485 0%, #052936 100%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #envelope-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-title {
+      font-family: 'Caveat', cursive;
+      font-size: 2.6rem;
+      color: var(--gold-light);
+      margin-bottom: 30px;
+      text-align: center;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(1deg); }
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 196px;
+      background: #e6dfd3;
+      border-radius: 6px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.55);
+      cursor: pointer;
+      animation: floatEnvelope 3.8s ease-in-out infinite;
+    }
+
+    .envelope-wrapper.open {
+      animation: none;
+    }
+
+    .letter-preview {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      height: 165px;
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 16px;
+      text-align: center;
+      color: var(--ink);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+
+    .envelope-wrapper.open .letter-preview {
+      transform: translateY(-90px);
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      border-left: 150px solid #dfd6c7;
+      border-right: 150px solid #d5cbb9;
+      border-bottom: 102px solid #ebe4d8;
+      border-top: 94px solid transparent;
+      border-radius: 0 0 6px 6px;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 112px solid #c7bcab;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 4;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    @keyframes spinOpenBtn {
+      0% { transform: translateX(-50%) rotate(0deg); }
+      100% { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    .wax-open-btn {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #14b8a6, #073b4c);
+      border: 2px dashed var(--gold-light);
+      color: var(--gold-light);
+      font-family: 'Playfair Display', serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      transition: opacity 0.3s;
+      animation: spinOpenBtn 9s linear infinite;
+    }
+
+    .envelope-wrapper.open .wax-open-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ================= 2. الـ CD المتعلق في الجنب ================= */
+    .cd-widget {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(7, 59, 76, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--gold);
+      padding: 6px 12px 6px 8px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .vinyl-disc {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, var(--gold-light) 0%, var(--gold-light) 14%, var(--turq-bright) 15%, var(--turq-bright) 32%, #111 33%, #222 48%, #111 62%, #292929 78%, #111 100%);
+      border: 1.5px solid var(--gold);
+      position: relative;
+      flex-shrink: 0;
+      animation: spinCD 4s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-disc.playing {
+      animation-play-state: running;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      background: #fff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes spinCD {
+      100% { transform: rotate(360deg); }
+    }
+
+    .song-info {
+      text-align: left;
+      line-height: 1.15;
+    }
+
+    .song-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: block;
+    }
+
+    .song-artist {
+      font-size: 0.68rem;
+      color: var(--turq-soft);
+    }
+
+    /* ================= 3. محتوى الصفحة ================= */
+    .main-scroll-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 76px 18px 80px;
+    }
+
+    .hero-banner {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .hero-banner .sub-tag {
+      color: var(--turq-soft);
+      letter-spacing: 2.5px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner h1 {
+      font-family: 'Caveat', cursive;
+      font-size: 3rem;
+      color: var(--gold-light);
+      text-shadow: 0 5px 18px rgba(0,0,0,0.45);
+      line-height: 1.1;
+    }
+
+    .flow-section {
+      padding: 25px 0;
+      margin-bottom: 25px;
+      position: relative;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .flow-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .divider-line {
+      text-align: center;
+      color: var(--gold);
+      font-size: 1.2rem;
+      letter-spacing: 10px;
+      opacity: 0.65;
+      margin: 10px 0 25px;
+    }
+
+    .handwriting-gold {
+      font-family: 'Caveat', cursive;
+      color: var(--gold-light);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+
+    .handwriting-dark {
+      font-family: 'Caveat', cursive;
+      color: var(--turq-deep);
+    }
+
+    .age-floating {
+      text-align: center;
+      padding: 15px 10px;
+      background: rgba(7, 59, 76, 0.32);
+      backdrop-filter: blur(4px);
+      border-top: 1px dashed rgba(233, 196, 106, 0.45);
+      border-bottom: 1px dashed rgba(233, 196, 106, 0.45);
+      margin: 15px 0 28px;
+    }
+
+    .big-26 {
+      font-size: 4.6rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      line-height: 1;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.35);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(153, 246, 228, 0.4);
+      color: var(--cream);
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .mini-cake {
+      text-align: center;
+      margin-top: 18px;
+      cursor: pointer;
+      padding: 12px;
+      transition: transform 0.15s;
+    }
+
+    .mini-cake:active {
+      transform: scale(0.97);
+    }
+
+    .candles-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: -3px;
+      margin-top: 24px;
+    }
+
+    .candle {
+      width: 12px;
+      height: 36px;
+      background: repeating-linear-gradient(45deg, #fff, #fff 4px, var(--turq-bright) 4px, var(--turq-bright) 8px);
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .flame {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 18px;
+      background: radial-gradient(ellipse at bottom, #fff 0%, #ffb703 50%, #ff4d00 100%);
+      border-radius: 50% 50% 35% 35%;
+      box-shadow: 0 0 14px #ffb703;
+      animation: flicker 0.3s infinite alternate;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .mini-cake.blown .flame {
+      opacity: 0;
+      transform: translateX(-50%) scale(0);
+    }
+
+    @keyframes flicker {
+      0% { transform: translateX(-50%) scale(1); }
+      100% { transform: translateX(-50%) scale(1.12); }
+    }
+
+    .cake-body {
+      width: 175px;
+      height: 56px;
+      background: #e9c46a;
+      margin: 0 auto;
+      border-radius: 12px 12px 6px 6px;
+      border-top: 12px solid #ffffff;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Polaroid Grid */
+    .polaroid-grid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      margin-top: 24px;
+    }
+
+    .polaroid {
+      background: #ffffff;
+      padding: 11px 11px 28px;
+      width: 100%;
+      max-width: 270px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.35);
+      position: relative;
+    }
+
+    .polaroid:nth-child(1) { transform: rotate(-3deg); }
+    .polaroid:nth-child(2) { transform: rotate(2.8deg); }
+    .polaroid:nth-child(3) { transform: rotate(-2deg); }
+
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 21px;
+      background: rgba(20, 184, 166, 0.45);
+    }
+
+    .photo-slot {
+      width: 100%;
+      height: 230px;
+      background: #e6f4f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #3b6e75;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 1.5rem;
+      text-align: center;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+
+    /* Things I Love About You */
+    .things-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .torn-note {
+      background: rgba(253, 250, 245, 0.94);
+      color: var(--ink);
+      padding: 24px 18px;
+      border-radius: 4px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+      transform: rotate(0.8deg);
+      position: relative;
+    }
+
+    .torn-note::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 30px;
+      width: 80px;
+      height: 22px;
+      background: rgba(233, 196, 106, 0.55);
+      transform: rotate(-4deg);
+    }
+
+    .reasons-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .reasons-list li {
+      padding: 9px 0;
+      border-bottom: 1px dashed #b8d4d8;
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .reasons-list li::before {
+      content: "♥ ";
+      color: var(--turq-bright);
+    }
+
+    /* Photo Booth Strip */
+    .photobooth-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      margin-top: 18px;
+    }
+
+    .photo-strip {
+      background: var(--turq-deep);
+      border: 2px solid var(--gold);
+      padding: 12px;
+      border-radius: 8px;
+      width: 225px;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: rotate(-1.5deg);
+    }
+
+    .strip-frame {
+      height: 132px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.85rem;
+      color: #4a6b70;
+    }
+
+    .strip-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .strip-footer {
+      color: var(--gold-light);
+      font-family: 'Caveat', cursive;
+      text-align: center;
+      font-size: 1.4rem;
+    }
+
+    /* Love Letter */
+    .paper-letter {
+      background: var(--cream);
+      color: var(--ink);
+      padding: 32px 22px;
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      position: relative;
+      text-align: center;
+      line-height: 1.9;
+      font-size: 1.06rem;
+    }
+
+    .paper-letter::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(20, 184, 166, 0.3);
+      pointer-events: none;
+    }
+
+    .wax-seal {
+      width: 64px;
+      height: 64px;
+      background: radial-gradient(circle at 30% 30%, #14b8a6, #073b4c);
+      border-radius: 50%;
+      margin: 22px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.35);
+      border: 2px dashed rgba(254, 243, 199, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ملف الصوت -->
+  <audio id="bgMusic" loop>
+    <source src="song.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- خلفية قلوب ذهبية -->
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <!-- 1. شاشة الظرف المقفول -->
+  <div id="envelope-screen">
+    <div class="envelope-title">For My Sansonty ♥</div>
+    <div class="envelope-wrapper" id="envelopeBox" onclick="openEnvelope()">
+      <div class="letter-preview">
+        <div class="handwriting-dark" style="font-size: 1.7rem;">Happy 26th Birthday!</div>
+        <p style="font-size: 0.85rem; margin-top: 6px; color: #3b6e75;">A special surprise just for you...</p>
+      </div>
+      <div class="envelope-pocket"></div>
+      <div class="envelope-flap"></div>
+      <button class="wax-open-btn">Open</button>
+    </div>
+  </div>
+
+  <!-- 2. الـ CD المتعلق في الجنب -->
+  <div class="cd-widget" onclick="toggleMusic()" title="Play / Pause Music">
+    <div class="vinyl-disc" id="vinylDisc"></div>
+    <div class="song-info">
+      <span class="song-title">Like a Tattoo</span>
+      <span class="song-artist" id="songStatus">Sade • Tap to play</span>
+    </div>
+  </div>
+
+  <!-- 3. محتوى الصفحة -->
+  <div class="main-scroll-container">
+    <header class="hero-banner">
+      <div class="sub-tag">✦ December Edition • Chapter 26 ✦</div>
+      <h1>Happy 26th Birthday Sansonty! ♥</h1>
+    </header>
+
+    <!-- القسم الأول: عداد الـ 26 سنة والتورتة -->
+    <section class="flow-section visible">
+      <h2 class="handwriting-gold" style="font-size: 2.5rem; text-align: center;">26 Years of Amazing You ✨</h2>
+      
+      <div class="age-floating">
+        <div style="font-size: 1rem; color: var(--turq-soft);">Celebrating</div>
+        <div class="big-26" id="ageCounter">0</div>
+        <div style="font-size: 1.2rem; font-weight: 700; color: var(--gold-light);">Years Old Today</div>
+        
+        <div class="stats-row">
+          <div class="stat-pill">312 Months</div>
+          <div class="stat-pill">9,496 Days</div>
+          <div class="stat-pill">My Favorite Person ♥</div>
+        </div>
+      </div>
+
+      <!-- التورتة -->
+      <div class="mini-cake" id="birthdayCake" onclick="blowAllCandles()">
+        <p style="font-weight: 600; font-size: 0.98rem; color: var(--cream);">Make a wish & tap the cake to blow the candles 🕯️</p>
+        <div class="candles-row">
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+          <div class="candle"><div class="flame"></div></div>
+        </div>
+        <div class="cake-body"></div>
+        <p id="wishMsg" class="handwriting-gold" style="font-size: 1.85rem; margin-top: 16px; display: none; line-height: 1.3;">
+          🎉 happy birthday habibi yarab t7a2a2 kol ali nfsk feh 🎉
+        </p>
+      </div>
+    </section>
+
+    <div class="divider-line">♥ ♥ ♥</div>
+
+    <!-- القسم الثاني: Polaroid Memories -->
+    <section class="flow-section">
+      <h2 class="handwriting-gold" style="font-size: 2.5rem; text-align: center;">Our Favorite Moments 📸</h2>
+      <p style="text-align: center; color: var(--turq-soft); font-size: 0.95rem;">Everything is better with you...</p>
+
+      <div class="polaroid-grid">
+        <div class="polaroid">
+          <div class="photo-slot">
+            <img src="photo1.jpg" onerror="this.onerror=null; this.src='photo1.jpeg';" alt="photo1">
+          </div>
+          <div class="polaroid-caption">My Favorite Smile ♥</div>
+        </div>
+
+        <div class="polaroid">
+          <div class="photo-slot">
+            <img src="photo2.jpg" onerror="this.onerror=null; this.src='photo2.jpeg';" alt="photo2">
+          </div>
+          <div class="polaroid-caption">Best Day Together ✨</div>
+        </div>
+
+        <div class="polaroid">
+          <div class="photo-slot">
+            <img src="photo3.jpg" onerror="this.onerror=null; this.src='photo3.jpeg';" alt="photo3">
+          </div>
+          <div class="polaroid-caption">Forever & Always 🥂</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-line">♥ ♥ ♥</div>
+
+    <!-- القسم الثالث: Things I Love About You -->
+    <section class="flow-section">
+      <div class="things-layout">
+        <div>
+          <div class="polaroid" style="margin: 0 auto; transform: rotate(-2.5deg);">
+            <div class="photo-slot">
+              <img src="photo4.jpg" onerror="this.onerror=null; this.src='photo4.jpeg';" alt="photo4">
+            </div>
+            <div class="polaroid-caption">The Birthday Boy 🎂</div>
+          </div>
+        </div>
+
+        <div class="torn-note">
+          <h2 class="handwriting-dark" style="font-size: 2.3rem;">Things I Love About You</h2>
+          <ul class="reasons-list">
+            <li>2albk el7nayn 3laya w tari2t hobk laya</li>
+            <li>wgodk m3aya b3d elfatra di kolha w mst7mlni kol da</li>
+            <li>tfkirk fe most2balna swa daymn 2ala balk</li>
+            <li>Feeling completely safe and happy whenever I'm with you</li>
+            <li>Simply being my Sansonty ❤️</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-line">♥ ♥ ♥</div>
+
+    <!-- القسم الرابع: Photo Booth Strip -->
+    <section class="flow-section">
+      <h2 class="handwriting-gold" style="font-size: 2.5rem; text-align: center;">Photo Booth Strip 🎞️</h2>
+      
+      <div class="photobooth-layout">
+        <div class="photo-strip">
+          <div class="strip-frame"><img src="strip1.jpg" onerror="this.onerror=null; this.src='strip1.jpeg';" alt="strip1"></div>
+          <div class="strip-frame"><img src="strip2.jpg" onerror="this.onerror=null; this.src='strip2.jpeg';" alt="strip2"></div>
+          <div class="strip-frame"><img src="strip3.jpg" onerror="this.onerror=null; this.src='strip3.jpeg';" alt="strip3"></div>
+          <div class="strip-footer">Sansonty • 26</div>
+        </div>
+
+        <div style="text-align: center; padding: 0 10px;">
+          <div style="font-size: 2.8rem; margin-bottom: 6px;">💌</div>
+          <h3 style="font-size: 1.4rem; color: var(--gold-light); margin-bottom: 8px;">26 Reasons to Celebrate You</h3>
+          <p style="line-height: 1.75; color: var(--cream); font-size: 0.98rem; opacity: 0.92;">
+            Every year you grow wiser, kinder, and even more amazing. I'm so lucky to be by your side celebrating your 26th birthday and many more to come!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-line">♥ ♥ ♥</div>
+
+    <!-- القسم الخامس: Love Letter -->
+    <section class="flow-section">
+      <div class="paper-letter">
+        <h2 class="handwriting-dark" style="font-size: 2.5rem; margin-bottom: 12px;">A Letter From My Heart...</h2>
+        <p>
+          kol sana wnta tyb ya habibi rabna ykhalik laya w tafdl gambi daymn w t7a2a2 kol ali nafsk feh w akon maak w as3dk feh shokran ank ganbi w yarab afdl ganbk kol sana na7tafl b 3id miladk bhibk awii ❤️
+        </p>
+        <div class="handwriting-dark" style="font-size: 2.1rem; margin-top: 18px;">
+          Happy Birthday, Habibi! 🥂✨
+        </div>
+        <div class="wax-seal">S ♥</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const heartsBg = document.getElementById('heartsBg');
+    for (let i = 0; i < 26; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'bg-heart';
+      heart.textContent = '♥';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.top = Math.random() * 100 + 'vh';
+      heart.style.fontSize = (12 + Math.random() * 16) + 'px';
+      heart.style.animationDelay = (Math.random() * 3) + 's';
+      heartsBg.appendChild(heart);
+    }
+
+    const audio = document.getElementById('bgMusic');
+    const vinyl = document.getElementById('vinylDisc');
+    const songStatus = document.getElementById('songStatus');
+
+    function openEnvelope() {
+      const box = document.getElementById('envelopeBox');
+      if (box.classList.contains('open')) return;
+      
+      box.classList.add('open');
+
+      audio.play().then(() => {
+        vinyl.classList.add('playing');
+        songStatus.textContent = 'Sade • Playing ♪';
+      }).catch(() => {
+        songStatus.textContent = 'Sade • Tap CD to play';
+      });
+
+      setTimeout(() => {
+        document.getElementById('envelope-screen').classList.add('fade-out');
+        confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 }, colors: ['#14b8a6', '#e9c46a', '#ffffff'] });
+        animateCounter();
+      }, 1200);
+    }
+
+    function toggleMusic() {
+      if (audio.paused) {
+        audio.play();
+        vinyl.classList.add('playing');
+        songStatus.textContent = 'Sade • Playing ♪';
+      } else {
+        audio.pause();
+        vinyl.classList.remove('playing');
+        songStatus.textContent = 'Sade • Paused';
+      }
+    }
+
+    function animateCounter() {
+      const el = document.getElementById('ageCounter');
+      let count = 0;
+      const interval = setInterval(() => {
+        count++;
+        el.textContent = count;
+        if (count >= 26) clearInterval(interval);
+      }, 50);
+    }
+
+    let candlesBlown = false;
+    function blowAllCandles() {
+      if (candlesBlown) return;
+      candlesBlown = true;
+      document.getElementById('birthdayCake').classList.add('blown');
+      document.getElementById('wishMsg').style.display = 'block';
+      confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 }, colors: ['#14b8a6', '#e9c46a', '#ffffff'] });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.flow-section').forEach(sec => observer.observe(sec));
+  </script>
+</body>
+</html>
